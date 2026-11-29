@@ -1,5 +1,7 @@
 package sk.mkrajcovic.challenges.integration.google.gmail;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -14,6 +16,12 @@ import sk.mkrajcovic.challenges.mail.EmailSender;
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(prefix = "challenges.mail", name = "provider", havingValue = "gmail")
 public class GmailMailConfiguration {
+
+	private static final Logger LOG = LoggerFactory.getLogger(GmailMailConfiguration.class);
+
+	GmailMailConfiguration() {
+		LOG.info("Using Google as the email provider");
+	}
 
 	@Bean
 	GmailConfig gmailConfig(
