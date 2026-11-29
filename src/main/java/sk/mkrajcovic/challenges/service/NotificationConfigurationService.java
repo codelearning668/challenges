@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
@@ -29,12 +28,7 @@ public class NotificationConfigurationService {
 	private static final Logger LOG = LoggerFactory.getLogger(NotificationConfigurationService.class);
 
 	private final NotificationConfigurationRepository repository;
-	private CallContext callContext;
-
-	@Autowired
-	void setCallContext(CallContext callContext) {
-		this.callContext = callContext;
-	}
+	private final CallContext callContext;
 
 	/**
 	 * Creates the default notification configuration for a newly registered user.

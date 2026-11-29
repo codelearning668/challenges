@@ -2,13 +2,13 @@ package sk.mkrajcovic.challenges.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import sk.mkrajcovic.challenges.context.CallContext;
+import sk.mkrajcovic.challenges.context.UserDetail;
 import sk.mkrajcovic.challenges.enums.MessageCodeConstants;
 import sk.mkrajcovic.challenges.exception.Conflict;
 import sk.mkrajcovic.challenges.model.User;
@@ -26,11 +26,16 @@ public class UserService {
 	private final PasswordEncoder passwordEncoder;
 	private final NotificationConfigurationService notificationConfigService;
 
-	private CallContext callContext;
+	private final CallContext callContext;
 
-	@Autowired
-	void setCallContext(CallContext callContext) {
-		this.callContext = callContext;
+	/**
+	 * Returns the read-only details of the user authenticated
+	 * for the current request.
+	 *
+	 * @return the details of the currently authenticated user
+	 */
+	public UserDetail getUserInfo() {
+		return callContext.getCurrentUser();
 	}
 
 	/**

@@ -15,7 +15,6 @@ import java.util.Comparator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
@@ -35,12 +34,7 @@ public class ParticipantService {
 	private static final Logger LOG = LoggerFactory.getLogger(ParticipantService.class);
 
 	private final ParticipantRepository repository;
-	private CallContext callContext;
-
-	@Autowired
-	void setCallContext(CallContext callContext) {
-		this.callContext = callContext;
-	}
+	private final CallContext callContext;
 
 	/**
 	 * Registers a participant for the specified challenge.

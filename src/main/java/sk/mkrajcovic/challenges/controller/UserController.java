@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import sk.mkrajcovic.challenges.context.CallContext;
 import sk.mkrajcovic.challenges.controller.api.UserApi;
 import sk.mkrajcovic.challenges.controller.dto.UserEmailAddressUpdateRequest;
 import sk.mkrajcovic.challenges.controller.dto.UserInfoResponse;
@@ -28,11 +27,10 @@ import sk.mkrajcovic.challenges.service.UserService;
 class UserController implements UserApi {
 
 	private final UserService userService;
-	private final CallContext callContext;
 
 	@GetMapping(path = "/info", produces = APPLICATION_JSON_VALUE)
 	public UserInfoResponse getUserInfo() {
-		return UserMapper.toDetailResponse(callContext.getCurrentUser());
+		return UserMapper.toDetailResponse(userService.getUserInfo());
 	}
 
 	@PermitAll

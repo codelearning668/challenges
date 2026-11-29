@@ -19,7 +19,6 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
@@ -50,13 +49,7 @@ public class ChallengeService {
 	private final ConversationService conversationService;
 	private final NotificationService notificationService;
 
-	private CallContext callContext;
-
-	// because it's a request scoped bean
-	@Autowired
-	void setCallContext(CallContext callContext) {
-		this.callContext = callContext;
-	}
+	private final CallContext callContext;
 
 	/**
 	 * Searches for challenges matching the specified search criteria.
