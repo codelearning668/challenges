@@ -16,6 +16,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import lombok.RequiredArgsConstructor;
+import sk.mkrajcovic.challenges.config.PublicUrlProperties;
 import sk.mkrajcovic.challenges.mail.Email;
 import sk.mkrajcovic.challenges.model.read.ChallengeDetail;
 import sk.mkrajcovic.challenges.repository.persistence.ChallengeRepository;
@@ -62,6 +63,7 @@ public class NotificationService {
 	 * current application.
 	 */
 	private final ChallengeRepository challengeRepository;
+	private final PublicUrlProperties publicUrlProperties;
 	private final NotificationConfigurationService notificationConfigService;
 	private final EmailService emailService;
 
@@ -135,7 +137,8 @@ public class NotificationService {
 			escapeHtml(challenge.getTrackName()),
 			escapeHtml(challenge.getTrackCountry()),
 			challenge.getEndDate(),
-			challenge.getId()
+			// omitting the resource id as production is not able to use it correctly
+			publicUrlProperties.baseUrl() + "/challenges/"
 		);
 	}
 
@@ -202,7 +205,8 @@ public class NotificationService {
 			escapeHtml(challenge.getTrackCountry()),
 			winner,
 			bestLapTime,
-			challenge.getId()
+			// omitting the resource id as production is not able to use it correctly
+			publicUrlProperties.baseUrl() + "/challenges/"
 		);
 	}
 

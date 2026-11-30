@@ -24,8 +24,7 @@ public class TbalkoApiMailSender implements EmailSender {
 
 	private static final Logger LOG = LoggerFactory.getLogger(TbalkoApiMailSender.class);
 
-	// TODO: update the SEND_URI - we are waiting for the real endpoint
-	private static final URI SEND_URI = URI.create("http://localhost:8700/proxy/email");
+	private static final URI SEND_URI = URI.create("https://mailproxy.balko.sk/proxy/email");
 	private static final String AUTH_TOKEN_HEADER = "x-proxy-mail-auth-token";
 
 	private final TbalkoMailConfig mailConfig;
