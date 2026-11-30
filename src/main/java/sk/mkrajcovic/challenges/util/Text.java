@@ -42,6 +42,17 @@ public final class Text {
 	}
 
 	/**
+	 * Checks whether at least one input text is blank (null, empty or contains
+	 * only whitespaces).
+	 *
+	 * @param inputs inputs to evaluate
+	 * @return {@code true} when at least one input is blank
+	 */
+	public static boolean isAnyBlank(CharSequence... inputs) {
+		return org.apache.commons.lang3.StringUtils.isAnyBlank(inputs);
+	}
+
+	/**
 	 * Normalizes a string for accent-insensitive and case-insensitive searching.
 	 *
 	 * <p>
@@ -64,5 +75,18 @@ public final class Text {
 			.replaceAll("\\p{M}", "")
 			.toLowerCase(Locale.ROOT);
 	}
+
+	/**
+	 * Returns either the passed in String, or if the String is whitespace, empty
+	 * ("") or {@code null}, the value of {@code defaultString}.
+	 *
+	 * @param string the String to check, may be null
+	 * @param defaultString the default String to return if the input is whitespace,
+	 *                      empty ("") or {@code null}, may be null
+	 * @return the passed in String, or the default
+	 */
+    public static String defaultIfBlank(String string, String defaultString) {
+    	return org.apache.commons.lang3.StringUtils.defaultIfBlank(string, defaultString);
+    }
 
 }

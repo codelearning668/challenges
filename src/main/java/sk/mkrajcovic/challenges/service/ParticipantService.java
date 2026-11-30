@@ -15,7 +15,6 @@ import java.util.Comparator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
@@ -35,12 +34,7 @@ public class ParticipantService {
 	private static final Logger LOG = LoggerFactory.getLogger(ParticipantService.class);
 
 	private final ParticipantRepository repository;
-	private CallContext callContext;
-
-	@Autowired
-	void setCallContext(CallContext callContext) {
-		this.callContext = callContext;
-	}
+	private final CallContext callContext;
 
 	/**
 	 * Registers a participant for the specified challenge.
@@ -161,7 +155,7 @@ public class ParticipantService {
 		// reads must run before the override is applied: this is the pre-override time
 		Duration previousLapTime = participant.getBestLapTime();
 		LOG.info("Admin '{}' overrides lap time in challenge {}: participant '{}', {} -> '{}'",
-			callContext.getCurrentUser(),
+			callContext.getCurrentUser().username(),
 			participant.getChallenge().getId(),
 			participant.getName(),
 			previousLapTime,
@@ -177,7 +171,7 @@ public class ParticipantService {
 	}
 
 	private void verifyParticipantIsCurrentUser(String participantName) {
-		if (!callContext.getCurrentUser().equals(participantName)) {
+		if (!callContext.getCurrentUser().username().equals(participantName)) {
 			throw new AccessDenied(CANNOT_UPDATE_OTHER_PARTICIPANT_LAP_TIME);
 		}
 	}

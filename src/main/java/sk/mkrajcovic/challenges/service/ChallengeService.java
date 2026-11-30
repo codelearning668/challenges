@@ -19,7 +19,6 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
@@ -48,14 +47,9 @@ public class ChallengeService {
 	private final CarService carService;
 	private final ParticipantService participantService;
 	private final ConversationService conversationService;
+	private final NotificationService notificationService;
 
-	private CallContext callContext;
-
-	// because it's a request scoped bean
-	@Autowired
-	void setCallContext(CallContext callContext) {
-		this.callContext = callContext;
-	}
+	private final CallContext callContext;
 
 	/**
 	 * Searches for challenges matching the specified search criteria.
@@ -120,7 +114,11 @@ public class ChallengeService {
 		challenge.setCar(car);
 		challenge.setEndDate(endDate);
 
-		return repository.save(challenge).getId();
+		Integer challengeId = repository.save(challenge).getId();
+
+		notificationService.notifyChallengeCreatedAfterCommit(challengeId);
+
+		return challengeId;
 	}
 
 	private void verifyChallengeNotActive(Integer trackId, Integer carId) {
@@ -199,7 +197,7 @@ public class ChallengeService {
 
 	private void logDeletion(Challenge deleted) {
 		LOG.info("'{}' deleted challenge {}: car '{} {}', track '{}', end date {}",
-			callContext.getCurrentUser(),
+			callContext.getCurrentUser().username(),
 			deleted.getId(),
 			deleted.getCar().getBrand(),
 			deleted.getCar().getName(),
@@ -223,7 +221,7 @@ public class ChallengeService {
 	@Transactional
 	public void registerForChallenge(Integer challengeId) {
 		var challenge = getExistingEntityById(repository, challengeId);
-		String participantName = callContext.getCurrentUser();
+		String participantName = callContext.getCurrentUser().username();
 
 		verifyChallengeIsActive(challenge, CANNOT_REGISTER_ON_CLOSED_CHALLENGE);
 		verifyNotAlreadyRegistered(participantName, challenge);
@@ -271,7 +269,7 @@ public class ChallengeService {
 	 */
 	public void quitChallenge(Integer challengeId) {
 		var challenge = getExistingEntityById(repository, challengeId);
-		var participantName = callContext.getCurrentUser();
+		var participantName = callContext.getCurrentUser().username();
 
 		verifyChallengeIsActive(challenge, CANNOT_QUIT_CLOSED_CHALLENGE);
 		verifyAlreadyRegistered(participantName, challenge);
@@ -319,11 +317,12 @@ public class ChallengeService {
 	@Transactional
 	public Integer createConversationEntry(Integer challengeId, String message, Integer parentEntryId) {
 		var challenge = getExistingEntityById(repository, challengeId);
+		var currentUserName = callContext.getCurrentUser().username();
 
 		verifyChallengeIsActive(challenge, CANNOT_POST_MESSAGE_ON_CLOSED_CHALLENGE);
-		verifyAlreadyRegistered(callContext.getCurrentUser(), challenge);
+		verifyAlreadyRegistered(currentUserName, challenge);
 
-		return conversationService.createConversationEntry(challenge, callContext.getCurrentUser(), message, parentEntryId);
+		return conversationService.createConversationEntry(challenge, currentUserName, message, parentEntryId);
 	}
 
 }
