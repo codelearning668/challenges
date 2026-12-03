@@ -19,6 +19,8 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
@@ -49,7 +51,15 @@ public class ChallengeService {
 	private final ConversationService conversationService;
 	private final NotificationService notificationService;
 
-	private final CallContext callContext;
+	private final ChatClient chatClient;
+
+	private CallContext callContext;
+
+	// because it's a request scoped bean
+	@Autowired
+	void setCallContext(CallContext callContext) {
+		this.callContext = callContext;
+	}
 
 	/**
 	 * Searches for challenges matching the specified search criteria.
@@ -101,7 +111,13 @@ public class ChallengeService {
 	 * @throws Conflict if an active challenge already exists for the selected track and car
 	 */
 	@Transactional
-	public Integer createChallenge(Integer trackId, Integer carId, LocalDate endDate) {
+	public Integer createChallenge(
+			Integer trackId,
+			Integer carId,
+			LocalDate endDate,
+			String title,
+			boolean generateTitleByAI
+	) {
 		verifyChallengeNotActive(trackId, carId);
 
 		var track = trackService.getTrack(trackId);
@@ -109,16 +125,40 @@ public class ChallengeService {
 
 		verifyTrackAndCarUseSameSimulator(track, car);
 
+		String createdTitle = createTitle(title, generateTitleByAI, car.getName(), track.getName(), endDate);
+
 		var challenge = new Challenge();
 		challenge.setTrack(track);
 		challenge.setCar(car);
 		challenge.setEndDate(endDate);
+		challenge.setTitle(createdTitle);
 
 		Integer challengeId = repository.save(challenge).getId();
 
 		notificationService.notifyChallengeCreatedAfterCommit(challengeId);
 
 		return challengeId;
+	}
+
+	private String createTitle(String title, boolean generateTitleByAI, String carName, String trackName, LocalDate endDate){
+		if(!title.isBlank()){
+			return title;
+		}
+
+		//TODO find last 50-100 challenge tittles and send it with prompt so it can generate something original and not the same. Put it in tag and add rule
+
+		if(generateTitleByAI){
+//			chatClient.prompt().
+			String chatTitle = chatClient.prompt().call().chatResponse().toString();
+			System.out.println(chatTitle);
+//			if(chatTitle.length() > 100){
+//				chatClient.prompt().system("Ty kokot, odpoved mala byt max 100 znakov a ty si poslal viac. Toto je tvoja odpoved: '" + chatTitle + "'. Sprav to znova");
+//			}
+			return chatTitle;
+		}
+
+		//Default title
+		return carName + " on " + trackName + " ending on " + endDate.toString();
 	}
 
 	private void verifyChallengeNotActive(Integer trackId, Integer carId) {

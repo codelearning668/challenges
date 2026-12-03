@@ -158,6 +158,9 @@ class ChallengeMapperTest {
 			}
 
 			@Override
+			public String getTitle() { return "Best title in the world"; }
+
+			@Override
 			public LocalDate getEndDate() {
 				return LocalDate.of(2026, 9, 30);
 			}
@@ -202,6 +205,7 @@ class ChallengeMapperTest {
 
 		assertAll(
 			() -> assertEquals(1, response.challengeId()),
+			() -> assertEquals("Best title in the world", response.challengeTitle()),
 			() -> assertEquals(LocalDate.of(2026, 9, 30), response.challengeEndDate()),
 			() -> assertEquals("Assetto Corsa", response.simulatorName()),
 			() -> assertEquals("John", response.bestParticipantName()),

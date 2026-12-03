@@ -1,0 +1,2 @@
+ALTER TABLE challenge
+ADD COLUMN title VARCHAR(100)

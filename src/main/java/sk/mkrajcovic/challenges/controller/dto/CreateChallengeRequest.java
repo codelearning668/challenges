@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public record CreateChallengeRequest(
 
@@ -15,6 +16,11 @@ public record CreateChallengeRequest(
 	Integer carId,
 
 	@NotNull @FutureOrPresent
-	LocalDate endDate
+	LocalDate endDate,
+
+	@Size(max = 50)
+	String title,
+
+	boolean generateTitleByAI
 
 ) { }

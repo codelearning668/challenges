@@ -26,6 +26,9 @@ import sk.mkrajcovic.challenges.util.Text;
 @Getter @Setter
 public class Challenge extends BaseEntity {
 
+	@Column(nullable = true)
+	private String title;
+
 	@OneToMany(mappedBy = "challenge", cascade = CascadeType.REMOVE)
 	private Set<Participant> participants;
 

@@ -8,6 +8,7 @@ import sk.mkrajcovic.challenges.model.SimulatorType;
 public interface ChallengeDetail {
 
 	Integer getId();
+	String getTitle();
 	LocalDate getEndDate();
 	String getBestParticipantName();
 	Duration getBestLapTime();

@@ -62,7 +62,9 @@ class ChallengeController implements ChallengeApi {
 		Integer challengeId = challengeService.createChallenge(
 				challenge.trackId(),
 				challenge.carId(),
-				challenge.endDate()
+				challenge.endDate(),
+				challenge.title(),
+				challenge.generateTitleByAI()
 		);
 		return CreatedResponseEntity.create("/challenges/{challengeId}", challengeId);
 	}

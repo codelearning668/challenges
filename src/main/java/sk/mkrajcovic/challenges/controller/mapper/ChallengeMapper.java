@@ -82,6 +82,7 @@ public final class ChallengeMapper {
 
 		return new ChallengeSummaryResponse(
 			challengeDetail.getId(),
+			challengeDetail.getTitle(),
 			challengeDetail.getEndDate(),
 			challengeDetail.getSimulatorType().getDisplayName(),
 			challengeDetail.getBestParticipantName(),

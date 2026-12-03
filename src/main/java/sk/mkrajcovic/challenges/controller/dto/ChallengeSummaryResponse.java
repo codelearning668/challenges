@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record ChallengeSummaryResponse(
 
 	Integer challengeId,
+	String challengeTitle,
 	LocalDate challengeEndDate,
 	String simulatorName,
 	String bestParticipantName,
