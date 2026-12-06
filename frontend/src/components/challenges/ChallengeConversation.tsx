@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
-import { Send, Trash2, CornerDownRight, X } from 'lucide-react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Send, Trash2, CornerDownRight, X, RefreshCw } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useMutation, useQueryClient, useIsFetching } from '@tanstack/react-query'
 import { challengeApi } from '@/services/api'
 import { Button } from '@/components/shared/Button'
 import { useConfirm } from '@/components/shared/ConfirmProvider'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { usePermissions } from '@/hooks/usePermissions'
-import { formatDateTime, formatDurationJson } from '@/utils/format'
+import { formatDateTime, formatDurationJson, formatRelativeTime } from '@/utils/format'
 import { toast } from '@/stores/useToastStore'
 import type { ConversationEntryDetailResponse } from '@/types/challenge'
 
@@ -33,6 +34,14 @@ export function ChallengeConversation({
     const [highlightId, setHighlightId] = useState<number | null>(null)
 
     const messagesEndRef = useRef<HTMLDivElement>(null)
+
+    // Check if the challenge query is currently fetching in the background
+    const isRefreshing = useIsFetching({ queryKey: ['challenge', challengeId] }) > 0
+
+    const handleRefresh = () => {
+        // This re-fetches the challenge data without unmounting anything
+        queryClient.refetchQueries({ queryKey: ['challenge', challengeId] })
+    }
 
     useEffect(() => {
         if (messagesEndRef.current) {
@@ -112,13 +121,23 @@ export function ChallengeConversation({
                 <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                     Challenge Chat
                 </h2>
-                <button
-                    onClick={onClose}
-                    className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                    title="Close chat"
-                >
-                    <X className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-1">
+                    <button
+                        onClick={handleRefresh}
+                        disabled={isRefreshing}
+                        className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
+                        title="Refresh chat"
+                    >
+                        <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                    </button>
+                    <button
+                        onClick={onClose}
+                        className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                        title="Close chat"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
             </div>
 
             {/* Message Feed */}
@@ -148,17 +167,20 @@ export function ChallengeConversation({
                             >
                                 {/* Sender Info */}
                                 <div className="flex items-center gap-2 mb-1 px-1">
-                  <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                    {isMine ? 'You' : msg.participantName}
-                  </span>
+                                    <Link
+                                        to={`/profile/${msg.participantName}`}
+                                        className="text-sm font-semibold text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:underline"
+                                    >
+                                        {isMine ? 'You' : msg.participantName}
+                                    </Link>
                                     {msg.participantLapTimeAtPosting && (
                                         <span className="text-xs font-mono text-gray-500 bg-gray-200 dark:bg-gray-800 px-1.5 py-0.5 rounded">
                       {formatDurationJson(msg.participantLapTimeAtPosting)}
                     </span>
                                     )}
-                                    <span className="text-xs text-gray-400">
-                    {formatDateTime(msg.createdAt).split(' ').slice(-1)}
-                  </span>
+                                    <span className="text-xs text-gray-400" title={formatDateTime(msg.createdAt)}>
+                                        {formatRelativeTime(msg.createdAt)}
+                                    </span>
                                 </div>
 
                                 {/* Message Bubble */}

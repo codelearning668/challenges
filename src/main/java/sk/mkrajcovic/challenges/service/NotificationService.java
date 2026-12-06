@@ -107,8 +107,10 @@ public class NotificationService {
 		Email notification = buildChallengeCreatedEmail(challenge, recipients);
 		emailService.send(notification);
 
-		LOG.info("Sent challenge-created email notification for challenge {} to {} recipient(s)", challenge.getId(),
-				recipients.size());
+		LOG.info("Sent challenge-created email notification for challenge {} to {} recipient(s)",
+			challenge.getId(),
+			recipients.size()
+		);
 	}
 
 	private Email buildChallengeCreatedEmail(ChallengeDetail challenge, List<NotificationRecipient> recipients) {
@@ -163,7 +165,9 @@ public class NotificationService {
 		emailService.send(notification);
 
 		LOG.info("Sent challenge-closed email notification for challenge {} to {} recipient(s)",
-			challengeId, recipients.size());
+			challengeId,
+			recipients.size()
+		);
 	}
 
 	private ChallengeDetail findChallengeById(Integer challengeId) {

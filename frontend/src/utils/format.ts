@@ -1,4 +1,4 @@
-import { format } from 'date-fns'
+import { format, formatDistanceToNow, differenceInDays, differenceInHours, differenceInMinutes } from 'date-fns'
 
 // ---------- dates ----------
 
@@ -8,6 +8,10 @@ export const formatDate = (date: Date | string): string =>
 export const formatDateTime = (date: Date | string): string =>
     format(new Date(date), 'MMM dd, yyyy HH:mm')
 
+/** Relative time like "2 hours ago" */
+export const formatRelativeTime = (date: Date | string): string =>
+    formatDistanceToNow(new Date(date), { addSuffix: true })
+
 /** Returns true when the challenge's end date is today or later. */
 export const isChallengeActive = (endDate: string | null | undefined): boolean => {
   if (!endDate) return false
@@ -15,6 +19,22 @@ export const isChallengeActive = (endDate: string | null | undefined): boolean =
   today.setHours(0, 0, 0, 0)
   const end = new Date(`${endDate}T00:00:00`)
   return end >= today
+}
+
+/** Returns a short countdown string like "5d left", "3h left", or "Ended" */
+export const getTimeLeft = (endDate: string): string => {
+  const end = new Date(`${endDate}T23:59:59`)
+  const now = new Date()
+  if (end < now) return 'Ended'
+
+  const days = differenceInDays(end, now)
+  if (days > 0) return `${days}d left`
+
+  const hours = differenceInHours(end, now)
+  if (hours > 0) return `${hours}h left`
+
+  const mins = differenceInMinutes(end, now)
+  return `${Math.max(0, mins)}m left`
 }
 
 // ---------- numbers & text ----------
@@ -35,22 +55,9 @@ export const formatDuration = (minutes: number): string => {
 
 // ---------- lap times ----------
 
-/**
- * The backend already returns lap times in canonical "mm:ss.SSS" form,
- * so this is just a null-guard for display.
- */
 export const formatDurationJson = (value: string | null | undefined): string =>
     value ?? '—'
 
-/**
- * Parse "m:ss.S", "m:ss.SS", "m:ss.SSS", or plain seconds into total seconds.
- * Returns NaN on unparseable input.
- *
- *   "1:22.555" → 82.555
- *   "82.555"   → 82.555
- *   "1:22"     → 82
- *   "1:22,555" → 82.555   (comma tolerated)
- */
 export const parseLapTime = (input: string): number => {
   const trimmed = input.trim().replace(',', '.')
   if (!trimmed) return NaN
@@ -69,7 +76,6 @@ export const parseLapTime = (input: string): number => {
   return mins * 60 + secs
 }
 
-/** Format total seconds as "mm:ss.SSS" (matches the backend's canonical output). */
 export const formatLapTime = (seconds: number): string => {
   const mins = Math.floor(seconds / 60)
   const secs = Math.floor(seconds % 60)
@@ -81,16 +87,11 @@ export const formatLapTime = (seconds: number): string => {
 
 // ---------- track length ----------
 
-/** Track length with 3 decimals, e.g. "5.793 km". */
 export const formatTrackLength = (km: number | null | undefined): string =>
     km == null ? '—' : `${km.toFixed(3)} km`
 
 // ---------- gaps (F1-style) ----------
 
-/**
- * Compute the gap between two lap-time strings, in seconds.
- * Returns null when either side is missing or unparseable.
- */
 export const gapBetween = (
     a: string | null | undefined,
     b: string | null | undefined,
@@ -102,13 +103,6 @@ export const gapBetween = (
   return sa - sb
 }
 
-/**
- * Format a lap-time gap F1-style.
- *
- *   null or ≤ 0 → "—"
- *   < 60s       → "+1.234"
- *   ≥ 60s       → "+1:23.456"
- */
 export const formatGap = (gapSeconds: number | null | undefined): string => {
   if (gapSeconds == null || gapSeconds <= 0) return '—'
   if (gapSeconds < 60) return `+${gapSeconds.toFixed(3)}`

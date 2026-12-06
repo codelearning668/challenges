@@ -49,12 +49,14 @@ export function TrackTable({
                     {
                         key: 'name',
                         label: 'Name',
+                        sortable: true,
                         render: (v, row) =>
                             isEditing(row.id) && form ? (
                                 <input
                                     className={inlineInputCls}
                                     value={form.name}
                                     onChange={(e) => onFormChange({ ...form, name: e.target.value })}
+                                    onClick={(e) => e.stopPropagation()}
                                 />
                             ) : (
                                 v
@@ -63,12 +65,14 @@ export function TrackTable({
                     {
                         key: 'country',
                         label: 'Country',
+                        sortable: true,
                         render: (v, row) =>
                             isEditing(row.id) && form ? (
                                 <input
                                     className={inlineInputCls}
                                     value={form.country}
                                     onChange={(e) => onFormChange({ ...form, country: e.target.value })}
+                                    onClick={(e) => e.stopPropagation()}
                                 />
                             ) : (
                                 v ?? '—'
@@ -77,11 +81,13 @@ export function TrackTable({
                     {
                         key: 'simulatorName',
                         label: 'Simulator',
+                        sortable: true,
                         render: (v) => v ?? '—',
                     },
                     {
                         key: 'lengthKm',
                         label: 'Length',
+                        sortable: true,
                         render: (v, row) =>
                             isEditing(row.id) && form ? (
                                 <input
@@ -91,6 +97,7 @@ export function TrackTable({
                                     min={0}
                                     value={form.lengthKm}
                                     onChange={(e) => onFormChange({ ...form, lengthKm: e.target.value })}
+                                    onClick={(e) => e.stopPropagation()}
                                 />
                             ) : (
                                 formatTrackLength(v)
@@ -99,6 +106,7 @@ export function TrackTable({
                     {
                         key: 'fromDlc',
                         label: 'Availability',
+                        sortable: true,
                         render: (v, row) =>
                             isEditing(row.id) && form ? (
                                 <select
@@ -107,6 +115,7 @@ export function TrackTable({
                                     onChange={(e) =>
                                         onFormChange({ ...form, fromDlc: e.target.value === 'true' })
                                     }
+                                    onClick={(e) => e.stopPropagation()}
                                 >
                                     <option value="false">Base</option>
                                     <option value="true">DLC</option>
@@ -125,7 +134,10 @@ export function TrackTable({
                                         <div className="flex items-center justify-end gap-1">
                                             <button
                                                 type="button"
-                                                onClick={() => onSave(row.id)}
+                                                onClick={(e) => {
+                                                    e.stopPropagation()
+                                                    onSave(row.id)
+                                                }}
                                                 disabled={isSaving}
                                                 className="p-1.5 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 disabled:opacity-50"
                                                 aria-label="Save"
@@ -134,7 +146,10 @@ export function TrackTable({
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={onCancelEdit}
+                                                onClick={(e) => {
+                                                    e.stopPropagation()
+                                                    onCancelEdit()
+                                                }}
                                                 className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
                                                 aria-label="Cancel"
                                             >
