@@ -7,11 +7,13 @@ export function usePermissions() {
   const authorities = user?.authorities ?? []
   const isAdmin = isAuthenticated && authorities.includes('ADMIN')
   const isParticipant = isAuthenticated && authorities.includes('PARTICIPANT')
+  const isGuest = !isAuthenticated
 
   return {
     isAuthenticated,
     isAdmin,
     isParticipant,
+    isGuest,
     canCreateCar: isAdmin,
     canCreateTrack: isAdmin,
     canCreateChallenge: isAdmin || isParticipant,

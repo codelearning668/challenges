@@ -11,7 +11,7 @@ import { ChallengeActions } from '@/components/challenges/ChallengeActions'
 import { ParticipantsTable } from '@/components/challenges/ParticipantsTable'
 import { ChallengeConversation } from '@/components/challenges/ChallengeConversation'
 import { ParticipantTimelineModal } from '@/components/challenges/ParticipantTimelineModal'
-import { formatLapTime, isChallengeActive, parseLapTime } from '@/utils/format'
+import { formatLapTime, isChallengeActive, parseLapTime, getTimeLeft } from '@/utils/format'
 import { usePermissions } from '@/hooks/usePermissions'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { toast } from '@/stores/useToastStore'
@@ -213,9 +213,9 @@ export function ChallengeDetail() {
         (p) => p.participantName === user?.username,
     )
 
-    const canRegister = !isAdmin && active && isParticipant && !alreadyRegistered
-    const canQuit = !isAdmin && active && isParticipant && alreadyRegistered
-    const canEditLapTime = !isAdmin && isParticipant && active && alreadyRegistered
+    const canRegister = active && isParticipant && !alreadyRegistered
+    const canQuit = active && isParticipant && alreadyRegistered
+    const canEditLapTime = isParticipant && active && alreadyRegistered
     const canPostMessage = active && isParticipant && alreadyRegistered
 
     const showAnyAction = isAdmin || canRegister || canQuit || canEditLapTime
@@ -245,6 +245,12 @@ export function ChallengeDetail() {
                             >
                 {active ? 'Active' : 'Closed'}
               </span>
+                            {/* NEW: Time left badge */}
+                            {active && (
+                                <span className="text-sm font-medium text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded">
+                                    {getTimeLeft(challenge.challengeEndDate)}
+                                </span>
+                            )}
                         </div>
                     </div>
 
@@ -306,7 +312,7 @@ export function ChallengeDetail() {
                 </Card>
             </div>
 
-            {/* RIGHT SIDE: Chat Sidebar — increased from 400px to 500px */}
+            {/* RIGHT SIDE: Chat Sidebar */}
             {isChatOpen && (
                 <div className="w-full lg:w-[500px] shrink-0 sticky top-6 h-[calc(100vh-8rem)] rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex flex-col">
                     <ChallengeConversation

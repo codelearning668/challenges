@@ -27,7 +27,12 @@ export function Register() {
     try {
       setIsLoading(true)
       setFormError(null)
-      await registerUser.register(data.username, data.password)
+
+      // Backend requires null or a valid string, but NEVER an empty string
+      const trimmedEmail = data.emailAddress?.trim()
+      const finalEmail = trimmedEmail ? trimmedEmail : undefined
+
+      await registerUser.register(data.username, data.password, finalEmail)
       navigate('/')
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Registration failed.')
@@ -72,7 +77,16 @@ export function Register() {
                 error={errors.password?.message}
             />
 
-            <Button type="submit" className="w-full" isLoading={isLoading}>
+            <Input
+                label="Email Address (Optional)"
+                type="email"
+                placeholder="you@example.com"
+                {...register('emailAddress')}
+                error={errors.emailAddress?.message}
+                helperText="Used for challenge notifications."
+            />
+
+            <Button type="submit" className="w-full mt-2" isLoading={isLoading}>
               Register
             </Button>
           </form>

@@ -22,8 +22,9 @@ import type {
   SearchChallengesCriteria,
 } from '@/types/challenge'
 import type { ParticipantTimelineResponse } from '@/types/participant'
-import type { UserInfoResponse, UserRegistrationRequest } from '@/types/user'
+import type { UserInfoResponse, UserRegistrationRequest, UserEmailAddressUpdateRequest } from '@/types/user'
 import type { SimulatorDetailResponse } from '@/types/simulator'
+import type { NotificationConfigurationDetail, NotificationConfigurationUpdateRequest } from '@/types/notification'
 
 const API_BASE = import.meta.env.DEV ? '/api' : (import.meta.env.VITE_API_URL || '/api')
 
@@ -79,10 +80,20 @@ api.interceptors.response.use(
       const url = error.config?.url ?? ''
       const silent = error.config?.silent === true
 
-      if (status === 401) useAuthStore.getState().logout()
+      // Only trigger logout if they were previously logged in
+      if (status === 401 && useAuthStore.getState().isAuthenticated) {
+        useAuthStore.getState().logout()
+      }
 
       const isLoginProbe = url.endsWith('/users/info')
-      if (!silent && !isLoginProbe) toast.error(describeError(error))
+
+      // Don't spam toast errors for guests trying to view public GET routes
+      const isGuest = !useAuthStore.getState().isAuthenticated
+      const isGetRequest = error.config?.method?.toLowerCase() === 'get'
+
+      if (!silent && !isLoginProbe && !(isGuest && isGetRequest)) {
+        toast.error(describeError(error))
+      }
 
       return Promise.reject(error)
     },
@@ -156,8 +167,8 @@ export const participantApi = {
 }
 
 export const userApi = {
-  register: async (username: string, password: string) => {
-    const body: UserRegistrationRequest = { username, password }
+  register: async (username: string, password: string, emailAddress?: string) => {
+    const body: UserRegistrationRequest = { username, password, emailAddress }
     await api.post<void>('/users/register', body)
   },
 
@@ -165,6 +176,16 @@ export const userApi = {
       api.get<UserInfoResponse>('/users/info', {
         headers: { Authorization: authorizationHeader },
       }),
+
+  updateEmail: async (emailAddress: string | null) => {
+    const body: UserEmailAddressUpdateRequest = { emailAddress }
+    await api.patch<void>('/users/email-address', body)
+  }
+}
+
+export const notificationApi = {
+  getConfig: () => api.get<NotificationConfigurationDetail>('/notification-configuration'),
+  updateConfig: (body: NotificationConfigurationUpdateRequest) => api.put<void>('/notification-configuration', body)
 }
 
 export default api

@@ -9,6 +9,7 @@ import {
     formatGap,
     isChallengeActive,
     parseLapTime,
+    getTimeLeft
 } from '@/utils/format'
 import { getCarImageUrl, getTrackImageUrl } from '@/utils/images'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -211,7 +212,8 @@ function ChallengeCard({
     return (
         <Link
             to={`/challenges/${challenge.challengeId}`}
-            className="group block bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg hover:border-primary-300 dark:hover:border-primary-700 transition-all"
+            // Removed hover:border-primary-300 dark:hover:border-primary-700 here
+            className="group block bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-all"
         >
             <div className="flex items-start gap-4 px-5 pt-5">
                 <PositionBadge position={stats.position} />
@@ -269,9 +271,14 @@ function ChallengeCard({
             </div>
 
             <div className="flex items-center justify-between px-5 py-3 bg-gray-50 dark:bg-gray-800/60 border-t border-gray-200 dark:border-gray-700">
-        <span className="text-xs text-gray-500 dark:text-gray-400">
-          Ends {formatDate(challenge.challengeEndDate)}
-        </span>
+                <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-2">
+                    Ends {formatDate(challenge.challengeEndDate)}
+                    {active && (
+                        <span className="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide">
+                            {getTimeLeft(challenge.challengeEndDate)}
+                        </span>
+                    )}
+                </span>
                 <span className="text-xs font-semibold text-primary-600 dark:text-primary-400 inline-flex items-center gap-1 group-hover:gap-2 transition-all">
           View details
           <ArrowRight className="w-3.5 h-3.5" />
