@@ -15,7 +15,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import io.restassured.response.Response;
-import sk.mkrajcovic.challenges.controller.InitHelper;
 import sk.mkrajcovic.challenges.model.Car;
 import sk.mkrajcovic.challenges.model.Challenge;
 import sk.mkrajcovic.challenges.model.Participant;
@@ -30,7 +29,7 @@ import sk.mkrajcovic.challenges.repository.persistence.TrackRepository;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ParticipantStatsControllerTest {
 
-	private static final String PARTICIPANT_STATS_URI = "/participant/stats";
+	private static final String PARTICIPANT_STATS_URI = "/participants/stats";
 	private static final int ASSETTO_CORSA_SIMULATOR_ID = 1;
 	private static final int WRC_GENERATIONS_SIMULATOR_ID = 3;
 

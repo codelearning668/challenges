@@ -24,9 +24,8 @@ import sk.mkrajcovic.challenges.search.SearchParticipantStatsCriteria;
 import sk.mkrajcovic.challenges.service.ParticipantStatsService;
 import sk.mkrajcovic.challenges.service.ParticipantTimelineService;
 
-//FIXME: make uri plural as this is the convention which beaks only here
 @RestController
-@RequestMapping("/participant")
+@RequestMapping("/participants")
 @RequiredArgsConstructor
 public class ParticipantController implements ParticipantApi {
 
