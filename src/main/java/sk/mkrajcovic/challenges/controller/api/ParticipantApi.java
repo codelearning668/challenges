@@ -2,8 +2,6 @@ package sk.mkrajcovic.challenges.controller.api;
 
 import java.util.List;
 
-import org.springdoc.core.annotations.ParameterObject;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
