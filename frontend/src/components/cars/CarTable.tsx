@@ -51,12 +51,14 @@ export function CarTable({
                     {
                         key: 'brand',
                         label: 'Brand',
+                        sortable: true,
                         render: (v, row) =>
                             isEditing(row.id) && form ? (
                                 <input
                                     className={inlineInputCls}
                                     value={form.brand}
                                     onChange={(e) => onFormChange({ ...form, brand: e.target.value })}
+                                    onClick={(e) => e.stopPropagation()}
                                 />
                             ) : (
                                 v
@@ -65,12 +67,14 @@ export function CarTable({
                     {
                         key: 'name',
                         label: 'Name',
+                        sortable: true,
                         render: (v, row) =>
                             isEditing(row.id) && form ? (
                                 <input
                                     className={inlineInputCls}
                                     value={form.name}
                                     onChange={(e) => onFormChange({ ...form, name: e.target.value })}
+                                    onClick={(e) => e.stopPropagation()}
                                 />
                             ) : (
                                 v
@@ -79,11 +83,13 @@ export function CarTable({
                     {
                         key: 'simulatorName',
                         label: 'Simulator',
+                        sortable: true,
                         render: (v) => v ?? '—',
                     },
                     {
                         key: 'horsePower',
                         label: 'Horsepower',
+                        sortable: true,
                         render: (v, row) =>
                             isEditing(row.id) && form ? (
                                 <input
@@ -92,6 +98,7 @@ export function CarTable({
                                     min={0}
                                     value={form.hp}
                                     onChange={(e) => onFormChange({ ...form, hp: e.target.value })}
+                                    onClick={(e) => e.stopPropagation()}
                                 />
                             ) : v != null ? (
                                 `${formatNumber(v)} hp`
@@ -102,6 +109,7 @@ export function CarTable({
                     {
                         key: 'torque',
                         label: 'Torque',
+                        sortable: true,
                         render: (v, row) =>
                             isEditing(row.id) && form ? (
                                 <input
@@ -110,6 +118,7 @@ export function CarTable({
                                     min={0}
                                     value={form.torque}
                                     onChange={(e) => onFormChange({ ...form, torque: e.target.value })}
+                                    onClick={(e) => e.stopPropagation()}
                                 />
                             ) : v != null ? (
                                 `${formatNumber(v)} Nm`
@@ -120,6 +129,7 @@ export function CarTable({
                     {
                         key: 'wheelDrive',
                         label: 'Drive',
+                        sortable: true,
                         render: (v, row) =>
                             isEditing(row.id) && form ? (
                                 <select
@@ -128,6 +138,7 @@ export function CarTable({
                                     onChange={(e) =>
                                         onFormChange({ ...form, drive: e.target.value as WheelDrive | '' })
                                     }
+                                    onClick={(e) => e.stopPropagation()}
                                 >
                                     <option value="">—</option>
                                     <option value="FRONT">FRONT</option>
@@ -141,6 +152,7 @@ export function CarTable({
                     {
                         key: 'fromDlc',
                         label: 'Availability',
+                        sortable: true,
                         render: (v, row) =>
                             isEditing(row.id) && form ? (
                                 <select
@@ -149,6 +161,7 @@ export function CarTable({
                                     onChange={(e) =>
                                         onFormChange({ ...form, fromDlc: e.target.value === 'true' })
                                     }
+                                    onClick={(e) => e.stopPropagation()}
                                 >
                                     <option value="false">Base</option>
                                     <option value="true">DLC</option>
@@ -167,7 +180,10 @@ export function CarTable({
                                         <div className="flex items-center justify-end gap-1">
                                             <button
                                                 type="button"
-                                                onClick={() => onSave(row.id)}
+                                                onClick={(e) => {
+                                                    e.stopPropagation()
+                                                    onSave(row.id)
+                                                }}
                                                 disabled={isSaving}
                                                 className="p-1.5 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 disabled:opacity-50"
                                                 aria-label="Save"
@@ -176,7 +192,10 @@ export function CarTable({
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={onCancelEdit}
+                                                onClick={(e) => {
+                                                    e.stopPropagation()
+                                                    onCancelEdit()
+                                                }}
                                                 className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
                                                 aria-label="Cancel"
                                             >

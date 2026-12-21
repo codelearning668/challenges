@@ -14,6 +14,8 @@ import { ChallengeForm } from './pages/Challenges/ChallengeForm'
 import { RegistrationForm } from './pages/Challenges/RegistrationForm'
 import { LapTimeUpdate } from './pages/Challenges/LapTimeUpdate'
 import { UserManagement } from './pages/Users/UserManagement'
+import { Profile } from './pages/Profile/Profile'
+import { Settings } from './pages/Settings/Settings'
 
 export default function App() {
     return (
@@ -21,17 +23,36 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
-            <Route
-                path="/"
-                element={
-                    <ProtectedRoute>
-                        <MainLayout />
-                    </ProtectedRoute>
-                }
-            >
+            <Route path="/" element={<MainLayout />}>
                 <Route index element={<Dashboard />} />
 
                 <Route path="cars" element={<CarList />} />
+                <Route path="tracks" element={<TrackList />} />
+                <Route path="challenges" element={<ChallengeList />} />
+                <Route path="challenges/:id" element={<ChallengeDetail />} />
+
+                {/* Profile Routes */}
+                <Route
+                    path="profile"
+                    element={
+                        <ProtectedRoute>
+                            <Profile />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="profile/:username"
+                    element={<Profile />}
+                />
+
+                <Route
+                    path="settings"
+                    element={
+                        <ProtectedRoute>
+                            <Settings />
+                        </ProtectedRoute>
+                    }
+                />
                 <Route
                     path="cars/new"
                     element={
@@ -40,8 +61,6 @@ export default function App() {
                         </ProtectedRoute>
                     }
                 />
-
-                <Route path="tracks" element={<TrackList />} />
                 <Route
                     path="tracks/new"
                     element={
@@ -50,8 +69,6 @@ export default function App() {
                         </ProtectedRoute>
                     }
                 />
-
-                <Route path="challenges" element={<ChallengeList />} />
                 <Route
                     path="challenges/new"
                     element={
@@ -60,7 +77,6 @@ export default function App() {
                         </ProtectedRoute>
                     }
                 />
-                <Route path="challenges/:id" element={<ChallengeDetail />} />
                 <Route
                     path="challenges/:id/register"
                     element={
@@ -69,8 +85,14 @@ export default function App() {
                         </ProtectedRoute>
                     }
                 />
-                <Route path="challenges/:id/lap-time" element={<LapTimeUpdate />} />
-
+                <Route
+                    path="challenges/:id/lap-time"
+                    element={
+                        <ProtectedRoute>
+                            <LapTimeUpdate />
+                        </ProtectedRoute>
+                    }
+                />
                 <Route
                     path="users"
                     element={

@@ -15,6 +15,7 @@ import { getCarImageUrl } from '@/utils/images'
 import { usePermissions } from '@/hooks/usePermissions'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useViewMode } from '@/hooks/useViewMode'
+import { SkeletonTable, SkeletonGrid } from '@/components/shared/Skeleton'
 import { toast } from '@/stores/useToastStore'
 import type { CarDetailResponse, SearchCarsCriteria } from '@/types/car'
 
@@ -157,9 +158,13 @@ export function CarList() {
                     </p>
                 </Card>
             ) : firstLoad ? (
-                <Card>
-                    <p className="text-center text-gray-500 dark:text-gray-400 py-8">Loading...</p>
-                </Card>
+                viewMode === 'grid' ? (
+                    <SkeletonGrid items={15} />
+                ) : (
+                    <Card>
+                        <SkeletonTable rows={8} cols={7} />
+                    </Card>
+                )
             ) : items.length === 0 ? (
                 <Card>
                     <p className="text-center text-gray-500 dark:text-gray-400 py-8">No cars found</p>

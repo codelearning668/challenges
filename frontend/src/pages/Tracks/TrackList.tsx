@@ -15,6 +15,7 @@ import { getTrackImageUrl } from '@/utils/images'
 import { usePermissions } from '@/hooks/usePermissions'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useViewMode } from '@/hooks/useViewMode'
+import { SkeletonTable, SkeletonGrid } from '@/components/shared/Skeleton'
 import { toast } from '@/stores/useToastStore'
 import type { TrackDetailResponse, SearchTracksCriteria } from '@/types/track'
 
@@ -150,9 +151,13 @@ export function TrackList() {
                     </p>
                 </Card>
             ) : firstLoad ? (
-                <Card>
-                    <p className="text-center text-gray-500 dark:text-gray-400 py-8">Loading...</p>
-                </Card>
+                viewMode === 'grid' ? (
+                    <SkeletonGrid items={15} />
+                ) : (
+                    <Card>
+                        <SkeletonTable rows={8} cols={5} />
+                    </Card>
+                )
             ) : items.length === 0 ? (
                 <Card>
                     <p className="text-center text-gray-500 dark:text-gray-400 py-8">No tracks found</p>

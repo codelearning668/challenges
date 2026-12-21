@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 
 interface User {
     username: string
+    emailAddress?: string | null
     authorities: string[]
 }
 
@@ -12,6 +13,7 @@ interface AuthState {
     authorizationHeader: string | null
     login: (user: User, authorizationHeader: string) => void
     logout: () => void
+    updateUserEmail: (email: string | null) => void
     registerUser: (username: string, password: string) => Promise<void>
 }
 
@@ -36,8 +38,12 @@ export const useAuthStore = create<AuthState>()(
                     authorizationHeader: null,
                 }),
 
+            updateUserEmail: (email) =>
+                set((state) => ({
+                    user: state.user ? { ...state.user, emailAddress: email } : null
+                })),
+
             registerUser: async (username, password) => {
-                // Unused — the register flow goes through `useAuth().register`.
                 console.warn('registerUser called on the store; use useAuth().register instead.', {
                     username,
                     password,

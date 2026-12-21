@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { TrendingDown, TrendingUp, Minus } from 'lucide-react'
 import { participantApi } from '@/services/api'
 import { Modal } from '@/components/shared/Modal'
-import { formatDateTime } from '@/utils/format'
+import { formatDateTime, formatRelativeTime } from '@/utils/format'
 
 interface Props {
     isOpen: boolean
@@ -47,7 +47,9 @@ export function ParticipantTimelineModal({ isOpen, onClose, participantId, parti
                             return (
                                 <tr key={idx} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
                                     <td className="px-4 py-3 text-gray-500 text-xs">
-                                        {formatDateTime(entry.updatedAt)}
+                                        <span title={formatDateTime(entry.updatedAt)}>
+                                            {formatRelativeTime(entry.updatedAt)}
+                                        </span>
                                     </td>
                                     <td className="px-4 py-3 font-mono font-medium text-gray-900 dark:text-gray-100">
                                         {entry.lapTime}

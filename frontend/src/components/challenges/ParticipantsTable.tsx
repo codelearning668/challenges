@@ -1,4 +1,5 @@
 import { Check, Pencil, Trash2, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Table } from '@/components/shared/Table'
 import { RankBadge } from '@/components/shared/RankBadge'
 import { formatDurationJson, formatGap, parseLapTime } from '@/utils/format'
@@ -87,7 +88,15 @@ export function ParticipantsTable({
                     {
                         key: 'participant',
                         label: 'Participant',
-                        render: (_v, row) => row.participant.participantName,
+                        render: (_v, row) => (
+                            <Link
+                                to={`/profile/${row.participant.participantName}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 hover:underline transition-colors"
+                            >
+                                {row.participant.participantName}
+                            </Link>
+                        ),
                     },
                     {
                         key: 'bestLap',
@@ -102,6 +111,7 @@ export function ParticipantsTable({
                                         onChange={(e) => onDraftLapTimeChange(e.target.value)}
                                         placeholder="1:22.555"
                                         className={inlineInputCls}
+                                        onClick={(e) => e.stopPropagation()}
                                     />
                                 )
                             }

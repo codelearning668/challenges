@@ -755,26 +755,6 @@
           "required" : true
         },
         "responses" : {
-          "201" : {
-            "description" : "Reply created.",
-            "headers" : {
-              "Location" : {
-                "description" : "URI of the created conversation entry, `/conversation-entries/{entryId}`.",
-                "style" : "simple",
-                "schema" : {
-                  "type" : "string",
-                  "format" : "uri"
-                }
-              }
-            },
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "type" : "string"
-                }
-              }
-            }
-          },
           "403" : {
             "description" : "The authenticated user does not have the `PARTICIPANT` role.",
             "content" : {
@@ -807,6 +787,26 @@
           },
           "422" : {
             "description" : "The challenge is closed, or the parent entry does not belong to this challenge.",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Reply created.",
+            "headers" : {
+              "Location" : {
+                "description" : "URI of the created conversation entry, `/conversation-entries/{entryId}`.",
+                "style" : "simple",
+                "schema" : {
+                  "type" : "string",
+                  "format" : "uri"
+                }
+              }
+            },
             "content" : {
               "*/*" : {
                 "schema" : {
@@ -1228,19 +1228,6 @@
           }
         } ],
         "responses" : {
-          "400" : {
-            "description" : "The participant ID is invalid.",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/ParticipantTimelineResponse"
-                  }
-                }
-              }
-            }
-          },
           "200" : {
             "description" : "Historical lap times, newest first.",
             "content" : {
@@ -1253,36 +1240,16 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/emails/google/callback" : {
-      "get" : {
-        "tags" : [ "gmail-authorization-controller" ],
-        "operationId" : "callback",
-        "parameters" : [ {
-          "name" : "code",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "state",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
+          },
+          "400" : {
+            "description" : "The participant ID is invalid.",
             "content" : {
-              "*/*" : {
+              "application/json" : {
                 "schema" : {
-                  "type" : "string"
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ParticipantTimelineResponse"
+                  }
                 }
               }
             }
@@ -1290,13 +1257,94 @@
         }
       }
     },
-    "/emails/google/authorize" : {
+    "/participant/stats" : {
       "get" : {
-        "tags" : [ "gmail-authorization-controller" ],
-        "operationId" : "authorize",
+        "tags" : [ "Participants" ],
+        "summary" : "Search participant statistics",
+        "description" : "Returns aggregate results from completed challenges. Statistics include participations, DNS entries, and first-, second-, and third-place finishes. Optional filters restrict the completed challenges included in the aggregation; date bounds are inclusive.",
+        "operationId" : "listParticipantStats",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "participantName",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "simulatorId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "trackId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "carId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
         "responses" : {
+          "400" : {
+            "description" : "Invalid search criteria.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ParticipantStats"
+                  }
+                }
+              }
+            }
+          },
           "200" : {
-            "description" : "OK"
+            "description" : "Participant statistics matching the supplied criteria.",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ParticipantStats"
+                  }
+                },
+                "example" : [ {
+                  "name" : "karin",
+                  "firstPlace" : 8,
+                  "secondPlace" : 3,
+                  "thirdPlace" : 1,
+                  "participations" : 15,
+                  "dns" : 2
+                } ]
+              }
+            }
           }
         }
       }
@@ -1655,6 +1703,34 @@
             "type" : "string",
             "description" : "Signed lap-time change from the preceding historical time, calculated as current lap time minus previous lap time. Negative means improvement; positive means regression. The earliest historical time has no predecessor and therefore a zero gap.",
             "example" : "-00:01.250"
+          }
+        }
+      },
+      "ParticipantStats" : {
+        "type" : "object",
+        "properties" : {
+          "firstPlace" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "secondPlace" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "thirdPlace" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "participations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dns" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
           }
         }
       },

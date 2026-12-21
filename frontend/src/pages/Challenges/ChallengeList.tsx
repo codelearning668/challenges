@@ -7,10 +7,12 @@ import { Button } from '@/components/shared/Button'
 import { Card } from '@/components/shared/Card'
 import { Table } from '@/components/shared/Table'
 import { HoverImage } from '@/components/shared/HoverImage'
+import { SkeletonTable } from '@/components/shared/Skeleton'
 import {
     formatDate,
     formatDurationJson,
     isChallengeActive,
+    getTimeLeft
 } from '@/utils/format'
 import { getCarImageUrl, getTrackImageUrl } from '@/utils/images'
 import { usePermissions } from '@/hooks/usePermissions'
@@ -23,7 +25,7 @@ import type {
 
 interface Filters {
     bestParticipantName: string
-    participantName: string // NEW
+    participantName: string
     trackCountry: string
     carBrand: string
     carName: string
@@ -75,7 +77,7 @@ export function ChallengeList() {
 
     const dSearch = useDebouncedValue(search, 300)
     const dBest = useDebouncedValue(filters.bestParticipantName, 300)
-    const dParticipant = useDebouncedValue(filters.participantName, 300) // NEW
+    const dParticipant = useDebouncedValue(filters.participantName, 300)
     const dTrackCountry = useDebouncedValue(filters.trackCountry, 300)
     const dCarBrand = useDebouncedValue(filters.carBrand, 300)
     const dCarName = useDebouncedValue(filters.carName, 300)
@@ -84,7 +86,7 @@ export function ChallengeList() {
     const criteria: SearchChallengesCriteria = {
         ...(dSearch.trim() ? { trackName: dSearch.trim() } : {}),
         ...(dBest.trim() ? { bestParticipantName: dBest.trim() } : {}),
-        ...(dParticipant.trim() ? { participantName: dParticipant.trim() } : {}), // NEW
+        ...(dParticipant.trim() ? { participantName: dParticipant.trim() } : {}),
         ...(dTrackCountry.trim() ? { trackCountry: dTrackCountry.trim() } : {}),
         ...(dCarBrand.trim() ? { carBrand: dCarBrand.trim() } : {}),
         ...(dCarName.trim() ? { carName: dCarName.trim() } : {}),
@@ -161,7 +163,6 @@ export function ChallengeList() {
 
                 {showFilters && (
                     <div className="p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
-                        {/* Changed to 4 columns on large, 7 on extra large to fit the new filter */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
                             <div>
                                 <label className={filterLabelCls}>Status</label>
@@ -268,7 +269,7 @@ export function ChallengeList() {
 
             <Card>
                 {firstLoad ? (
-                    <p className="text-center text-gray-500 dark:text-gray-400 py-8">Loading...</p>
+                    <SkeletonTable rows={5} cols={9} />
                 ) : (
                     <Table<ChallengeSummaryResponse>
                         columns={[
@@ -277,10 +278,11 @@ export function ChallengeList() {
                                 label: 'Status',
                                 render: (v) => <StatusBadge endDate={v} />,
                             },
-                            { key: 'simulatorName', label: 'Simulator', render: (v) => v ?? '—' },
+                            { key: 'simulatorName', label: 'Simulator', sortable: true, render: (v) => v ?? '—' },
                             {
                                 key: 'trackName',
                                 label: 'Track',
+                                sortable: true,
                                 render: (v, row) => (
                                     <HoverImage
                                         src={getTrackImageUrl(v, row.simulatorName)}
@@ -290,11 +292,12 @@ export function ChallengeList() {
                                     </HoverImage>
                                 ),
                             },
-                            { key: 'trackCountry', label: 'Country' },
-                            { key: 'carBrand', label: 'Brand' },
+                            { key: 'trackCountry', label: 'Country', sortable: true },
+                            { key: 'carBrand', label: 'Brand', sortable: true },
                             {
                                 key: 'carName',
                                 label: 'Car',
+                                sortable: true,
                                 render: (v, row) => (
                                     <HoverImage
                                         src={getCarImageUrl(v, row.simulatorName)}
@@ -304,9 +307,23 @@ export function ChallengeList() {
                                     </HoverImage>
                                 ),
                             },
-                            { key: 'challengeEndDate', label: 'End Date', render: (v) => formatDate(v) },
-                            { key: 'bestLapTime', label: 'Best Lap', render: (v) => formatDurationJson(v) },
-                            { key: 'bestParticipantName', label: 'Best Driver' },
+                            {
+                                key: 'challengeEndDate',
+                                label: 'End Date',
+                                sortable: true,
+                                render: (v) => (
+                                    <div className="flex flex-col">
+                                        <span>{formatDate(v)}</span>
+                                        {isChallengeActive(v) && (
+                                            <span className="text-[11px] font-medium text-orange-500 mt-0.5">
+                                                {getTimeLeft(v)}
+                                            </span>
+                                        )}
+                                    </div>
+                                )
+                            },
+                            { key: 'bestLapTime', label: 'Best Lap', sortable: true, render: (v) => formatDurationJson(v) },
+                            { key: 'bestParticipantName', label: 'Best Driver', sortable: true },
                         ]}
                         rows={rows}
                         onRowClick={(row) => navigate(`/challenges/${row.challengeId}`)}

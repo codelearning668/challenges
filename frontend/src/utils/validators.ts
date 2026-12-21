@@ -42,6 +42,12 @@ export const loginSchema = z.object({
 export const registerSchema = z.object({
     username: z.string().min(1, 'Username is required').max(100),
     password: z.string().min(1, 'Password is required').max(500),
+    emailAddress: z
+        .string()
+        .max(50, 'Email must be at most 50 characters')
+        .email('Invalid email address')
+        .optional()
+        .or(z.literal('')), // Allow empty string in the form UI
 })
 
 export const userSchema = loginSchema

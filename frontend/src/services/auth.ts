@@ -24,30 +24,21 @@ export const authApi = {
     const data: UserInfoResponse = await response.json()
     const authorities = normalizeAuthorities(data?.roles)
 
-    if (import.meta.env.DEV) {
-      // Dev-only: lets you confirm what the app actually stored after login.
-      // Open DevTools → Console, look for "auth.login: stored".
-      console.info('auth.login: stored', {
-        username: data?.username ?? username,
-        rawRoles: data?.roles,
-        authorities,
-      })
-    }
-
     return {
       user: {
         username: data?.username ?? username,
+        emailAddress: data?.emailAddress,
         authorities,
       },
       authorizationHeader,
     }
   },
 
-  register: async (username: string, password: string) => {
+  register: async (username: string, password: string, emailAddress?: string) => {
     const response = await fetch('/api/users/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ username, password, emailAddress }),
     })
     if (!response.ok) throw new Error('Registration failed')
   },
@@ -63,8 +54,8 @@ export const useAuth = () => {
       return user
     },
 
-    register: async (username: string, password: string) => {
-      await authApi.register(username, password)
+    register: async (username: string, password: string, emailAddress?: string) => {
+      await authApi.register(username, password, emailAddress)
       const { user, authorizationHeader } = await authApi.login(username, password)
       login(user, authorizationHeader)
     },
