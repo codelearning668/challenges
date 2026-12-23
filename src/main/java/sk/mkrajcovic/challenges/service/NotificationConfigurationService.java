@@ -1,6 +1,6 @@
 package sk.mkrajcovic.challenges.service;
 
-import java.util.List;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -107,7 +107,7 @@ public class NotificationConfigurationService {
 	 *
 	 * @return eligible email recipients, possibly empty
 	 */
-	List<NotificationRecipient> findChallengeCreatedRecipients() {
+	Set<NotificationRecipient> findChallengeCreatedRecipients() {
 		return repository.findChallengeCreatedRecipients();
 	}
 
@@ -116,7 +116,7 @@ public class NotificationConfigurationService {
 	 *
 	 * @return eligible email recipients, possibly empty
 	 */
-	List<NotificationRecipient> findChallengeClosedRecipients() {
+	Set<NotificationRecipient> findChallengeClosedRecipients() {
 		return repository.findChallengeClosedRecipients();
 	}
 
