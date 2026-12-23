@@ -6,11 +6,15 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
+import sk.mkrajcovic.challenges.controller.dto.ParticipantStatsResponse;
 import sk.mkrajcovic.challenges.controller.dto.ParticipantTimelineResponse;
+import sk.mkrajcovic.challenges.model.read.ParticipantStats;
+import sk.mkrajcovic.challenges.search.SearchParticipantStatsCriteria;
 
 @Tag(name = "Participants", description = "Participant lap-time history and progress.")
 public interface ParticipantApi {
@@ -28,4 +32,29 @@ public interface ParticipantApi {
 	List<ParticipantTimelineResponse> getParticipantTimeline(
 		@Parameter(description = "ID of the participant.") @Positive Integer participantId
 	);
+
+	@Operation(
+		summary = "Search participant statistics",
+		description = "Returns aggregate results from completed challenges. Statistics include participations, DNS entries, and first-, second-, and third-place finishes. Optional filters restrict the completed challenges included in the aggregation; date bounds are inclusive."
+	)
+	@ApiResponse(
+		responseCode = "200",
+		description = "Participant statistics matching the supplied criteria.",
+		content = @Content(
+			array = @ArraySchema(schema = @Schema(implementation = ParticipantStats.class)),
+			examples = @ExampleObject(value = """
+			[
+			  {
+			    "name": "karin",
+			    "firstPlace": 8,
+			    "secondPlace": 3,
+			    "thirdPlace": 1,
+			    "participations": 15,
+			    "dns": 2
+			  }
+			]""")
+		)
+	)
+	@ApiResponse(responseCode = "400", description = "Invalid search criteria.")
+	List<ParticipantStatsResponse> listParticipantStats(SearchParticipantStatsCriteria searchCriteria);
 }

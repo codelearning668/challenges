@@ -163,7 +163,7 @@ export const challengeApi = {
 
 export const participantApi = {
   getTimeline: (participantId: number) =>
-      api.get<ParticipantTimelineResponse[]>(`/participant/${participantId}/timeline`),
+      api.get<ParticipantTimelineResponse[]>(`/participants/${participantId}/timeline`),
 }
 
 export const userApi = {
