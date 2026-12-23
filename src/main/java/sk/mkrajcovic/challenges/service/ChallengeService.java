@@ -36,6 +36,7 @@ import sk.mkrajcovic.challenges.model.read.ChallengeDetail;
 import sk.mkrajcovic.challenges.repository.persistence.ChallengeRepository;
 import sk.mkrajcovic.challenges.search.SearchChallengesCriteria;
 import sk.mkrajcovic.challenges.util.Text;
+import sk.mkrajcovic.challenges.util.Value;
 
 @Service
 @RequiredArgsConstructor
@@ -72,7 +73,7 @@ public class ChallengeService {
 	 * @return challenges matching the specified criteria, never {@code null}
 	 */
 	public List<ChallengeDetail> searchChallenges(SearchChallengesCriteria searchCriteria) {
-		var criteria = searchCriteria != null ? searchCriteria : new SearchChallengesCriteria();
+		var criteria = Value.firstNonNull(searchCriteria, new SearchChallengesCriteria());
 		normalizeSearchCriteria(criteria);
 		List<ChallengeDetail> foundChallenges = repository.findChallenges(criteria);
 

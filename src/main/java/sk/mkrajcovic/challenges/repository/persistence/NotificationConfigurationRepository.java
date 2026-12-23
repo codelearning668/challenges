@@ -1,7 +1,7 @@
 package sk.mkrajcovic.challenges.repository.persistence;
 
-import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -22,13 +22,14 @@ public interface NotificationConfigurationRepository extends JpaRepository<Notif
 	 * @return eligible recipients, each with a non-blank email address
 	 */
 	@Query("""
-        SELECT configuration.user.emailAddress AS emailAddress
+        SELECT configuration.user.emailAddress AS emailAddress,
+               configuration.user.username AS participantName
         FROM NotificationConfiguration configuration
         WHERE configuration.notifyOnChallengeCreated = true
         AND configuration.user.enabled = true
         AND configuration.user.emailAddress IS NOT NULL
     """)
-	List<NotificationRecipient> findChallengeCreatedRecipients();
+	Set<NotificationRecipient> findChallengeCreatedRecipients();
 
 	/**
 	 * Finds the unique notification configuration belonging to a user.
@@ -39,15 +40,17 @@ public interface NotificationConfigurationRepository extends JpaRepository<Notif
 	Optional<NotificationConfiguration> findByUserUsername(String username);
 
 	@Query("""
-        SELECT configuration.user.emailAddress AS emailAddress
+        SELECT configuration.user.emailAddress AS emailAddress,
+               configuration.user.username AS participantName
         FROM NotificationConfiguration configuration
         WHERE configuration.notifyOnChallengeClosed = true
         AND configuration.user.enabled = true
         AND configuration.user.emailAddress IS NOT NULL
 	""")
-	List<NotificationRecipient> findChallengeClosedRecipients();
+	Set<NotificationRecipient> findChallengeClosedRecipients();
 
 	interface NotificationRecipient {
+		String getParticipantName();
 		String getEmailAddress();
 	}
 }

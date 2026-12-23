@@ -15,6 +15,7 @@ import sk.mkrajcovic.challenges.repository.persistence.CarRepository;
 import sk.mkrajcovic.challenges.repository.util.EntityUtils;
 import sk.mkrajcovic.challenges.search.SearchCarsCriteria;
 import sk.mkrajcovic.challenges.util.Text;
+import sk.mkrajcovic.challenges.util.Value;
 
 @Service
 @RequiredArgsConstructor
@@ -59,14 +60,15 @@ public class CarService {
 	 * @return cars matching the specified search criteria
 	 */
 	public List<CarDetail> searchCars(SearchCarsCriteria searchCriteria) {
-		normalizeSearchCriteria(searchCriteria);
-		List<CarDetail> foundCars = repository.findCars(searchCriteria);
+		var criteria = Value.firstNonNull(searchCriteria, new SearchCarsCriteria());
+		normalizeSearchCriteria(criteria);
+		List<CarDetail> foundCars = repository.findCars(criteria);
 
 		// raw criteria are visible in the request URI; only the normalized form
 		// and the hit count tell us why a search came back empty
 		LOG.debug("Car search normalized to brand='{}', name='{}' -> {} result(s)",
-			searchCriteria.getBrand(),
-			searchCriteria.getName(),
+			criteria.getBrand(),
+			criteria.getName(),
 			foundCars.size()
 		);
 

@@ -1,11 +1,12 @@
 package sk.mkrajcovic.challenges.service;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.util.stream.Collectors.toUnmodifiableSet;
 import static sk.mkrajcovic.challenges.util.Text.defaultIfBlank;
 
 import java.io.IOException;
 import java.time.Duration;
-import java.util.List;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +22,7 @@ import sk.mkrajcovic.challenges.mail.Email;
 import sk.mkrajcovic.challenges.model.read.ChallengeDetail;
 import sk.mkrajcovic.challenges.repository.persistence.ChallengeRepository;
 import sk.mkrajcovic.challenges.repository.persistence.NotificationConfigurationRepository.NotificationRecipient;
+import sk.mkrajcovic.challenges.repository.persistence.ParticipantRepository;
 import sk.mkrajcovic.challenges.util.ResourceLoader;
 
 /**
@@ -61,8 +63,12 @@ public class NotificationService {
 	 * notification. Breaking that cycle would require another coordinating/query
 	 * component solely for this lookup, which is unnecessary complexity for the
 	 * current application.
+	 *
+	 * Same applies to ParticipantRepository as the future notification upgrades
+	 * may create dependency on the this component.
 	 */
 	private final ChallengeRepository challengeRepository;
+	private final ParticipantRepository participantRepository;
 	private final PublicUrlProperties publicUrlProperties;
 	private final NotificationConfigurationService notificationConfigService;
 	private final EmailService emailService;
@@ -98,7 +104,7 @@ public class NotificationService {
 	@Async("notificationExecutor")
 	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
 	void notifyChallengeCreated(ChallengeCreatedEvent event) {
-		List<NotificationRecipient> recipients = notificationConfigService.findChallengeCreatedRecipients();
+		Set<NotificationRecipient> recipients = notificationConfigService.findChallengeCreatedRecipients();
 		if (recipients.isEmpty()) {
 			LOG.debug("No users enabled challenge-created email notifications");
 			return;
@@ -113,7 +119,7 @@ public class NotificationService {
 		);
 	}
 
-	private Email buildChallengeCreatedEmail(ChallengeDetail challenge, List<NotificationRecipient> recipients) {
+	private Email buildChallengeCreatedEmail(ChallengeDetail challenge, Set<NotificationRecipient> recipients) {
 		var emailBuilder = Email.builder()
 			.subject(buildChallengeCreatedSubject(challenge))
 			.textBody(buildChallengeCreatedBody(challenge));
@@ -155,7 +161,7 @@ public class NotificationService {
 	 * @param challengeId closed challenge ID
 	 */
 	public void notifyChallengeClosed(Integer challengeId) {
-		List<NotificationRecipient> recipients = notificationConfigService.findChallengeClosedRecipients();
+		Set<NotificationRecipient> recipients = findChallengeClosedRecipientsRegisteredFor(challengeId);
 		if (recipients.isEmpty()) {
 			LOG.debug("No users enabled challenge-closed email notifications for challenge {}", challengeId);
 			return;
@@ -170,6 +176,15 @@ public class NotificationService {
 		);
 	}
 
+	private Set<NotificationRecipient> findChallengeClosedRecipientsRegisteredFor(Integer challengeId) {
+		Set<String> participantNames = participantRepository.findChallengeRegisteredParticipantNames(challengeId);
+		Set<NotificationRecipient> recipients = notificationConfigService.findChallengeClosedRecipients();
+
+		return recipients.stream()
+			.filter(recipient -> participantNames.contains(recipient.getParticipantName()))
+			.collect(toUnmodifiableSet());
+	}
+
 	private ChallengeDetail findChallengeById(Integer challengeId) {
 		return challengeRepository.findChallengeDetailById(challengeId)
 			// protecting invariants - this lookup should never fail
@@ -178,7 +193,7 @@ public class NotificationService {
 		);
 	}
 
-	private Email buildClosedChallengeEmail(ChallengeDetail challenge, List<NotificationRecipient> recipients) {
+	private Email buildClosedChallengeEmail(ChallengeDetail challenge, Set<NotificationRecipient> recipients) {
 		var emailBuilder = Email.builder()
 			.subject(buildClosedChallengeSubject(challenge))
 			.textBody(buildClosedChallengeBody(challenge));

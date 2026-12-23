@@ -15,6 +15,7 @@ import sk.mkrajcovic.challenges.repository.persistence.TrackRepository;
 import sk.mkrajcovic.challenges.repository.util.EntityUtils;
 import sk.mkrajcovic.challenges.search.SearchTracksCriteria;
 import sk.mkrajcovic.challenges.util.Text;
+import sk.mkrajcovic.challenges.util.Value;
 
 @Service
 @RequiredArgsConstructor
@@ -59,12 +60,13 @@ public class TrackService {
 	 * @return tracks matching the specified search criteria
 	 */
 	public List<TrackDetail> searchTracks(SearchTracksCriteria searchCriteria) {
-		normalizeSearchCriteria(searchCriteria);
-		List<TrackDetail> foundTracks = repository.findTracks(searchCriteria);
+		var criteria = Value.firstNonNull(searchCriteria, new SearchTracksCriteria());
+		normalizeSearchCriteria(criteria);
+		List<TrackDetail> foundTracks = repository.findTracks(criteria);
 
 		LOG.debug("Track search normalized to country='{}', name='{}' -> {} result(s)",
-			searchCriteria.getCountry(),
-			searchCriteria.getName(),
+			criteria.getCountry(),
+			criteria.getName(),
 			foundTracks.size()
 		);
 
